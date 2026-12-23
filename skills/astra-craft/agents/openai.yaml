@@ -1,0 +1,4 @@
+interface:
+  display_name: "Astra Craft"
+  short_description: "Design and build distinctive, working interfaces"
+  default_prompt: "Use $astra-craft to give this interface a distinctive visual direction, implement its core flow, and verify the result."

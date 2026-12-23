@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plume · A silk print studio</title>
+<style>
+:root { color-scheme:dark; --paper:#0d0814; --ink:#fff8f0; --soft:#cfc4d5; --pad:clamp(24px,5vw,100px) }
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.4 Arial,sans-serif }
+main { margin:auto; max-width:2200px; position:relative; isolation:isolate; min-height:max(640px,100svh); display:flex; flex-direction:column; padding:0 var(--pad) }
+header,footer,.logo,.action,.scale,.desk,.tip { display:flex; align-items:center; justify-content:space-between }
+header { padding:clamp(24px,5vh,68px) 0; gap:10px; z-index:1; pointer-events:none }
+header > * { pointer-events:auto }
+.logo { gap:11px; font:normal 36px/1 Georgia,serif; letter-spacing:-.06em }
+.logo svg { width:1.13em; height:1.13em }
+.action { gap:22px }
+small,.tip,#message { color:var(--soft); font-size:14px }
+button, input { font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent }
+button { background:none; border:0; padding:0 }
+:focus-visible { outline:2px solid currentColor; outline-offset:5px }
+#save { background:var(--ink); color:#160d20; display:flex; align-items:center; gap:10px; padding:0 22px; min-height:48px; border-radius:50px; font-size:15px; font-weight:600; transition:transform 180ms }
+#save:active { transform:scale(.96) }
+#save:disabled { opacity:.78; cursor:wait }
+.desk { flex:1 }
+.controls { width:min(30vw,460px); padding-left:2vw; position:relative }
+.caption { font:12px/1.4 'Courier New',monospace; text-transform:uppercase; letter-spacing:.16em; color:var(--soft); display:flex; gap:14px; align-items:center }
+.caption::before { content:""; height:1px; width:38px; background:currentColor }
+h1 { font:italic clamp(76px,9.4vw,205px)/1.1 Georgia,'Times New Roman',serif; letter-spacing:-.058em; margin:.05em 0 .28em -.055em }
+fieldset { border:none; padding:0; margin:0; display:flex; gap:7px; min-width:0 }
+legend,.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+fieldset label { width:51px; height:51px; position:relative; cursor:pointer; display:grid; place-items:center }
+fieldset input { position:absolute; inset:0; width:100%; height:100%; opacity:0; margin:0 }
+.swatch { display:block; width:36px; height:36px; background:linear-gradient(35deg,var(--a) 8%,var(--b) 50%,var(--c) 92%); border-radius:50%; pointer-events:none; box-shadow:0 0 0 3px var(--paper); transition:transform 180ms }
+input:checked + .swatch { outline:1.5px solid var(--ink); outline-offset:4px }
+input:focus-visible + .swatch { outline:3px dashed var(--ink); outline-offset:6px }
+.tuning { width:min(100%,292px); margin:clamp(30px,7vh,84px) 0 0 4px }
+.scale { font-size:15px }
+output { font-variant-numeric:tabular-nums; color:var(--soft) }
+#twist { appearance:none; margin:0; height:44px; width:100%; background:linear-gradient(to right,var(--ink) var(--value),#ffffff42 var(--value)) center / 100% 2px no-repeat; touch-action:pan-y }
+#twist::-webkit-slider-thumb { appearance:none; border:0; width:17px; height:17px; border-radius:50%; background:var(--ink); box-shadow:0 0 0 4px var(--paper) }
+#twist::-moz-range-thumb { border:none; width:17px; height:17px; border-radius:50%; background:var(--ink); box-shadow:0 0 0 4px var(--paper) }
+.art { width:min(63vw,max(620px,105svh)); position:absolute; right:1%; top:50%; transform:translateY(-53%); aspect-ratio:1; cursor:ew-resize; touch-action:pan-y; user-select:none; isolation:isolate }
+canvas { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none }
+footer { padding:26px 0 5vh; pointer-events:none; z-index:1 }
+.tip { gap:12px }
+#reset { display:flex; align-items:center; justify-content:center; gap:9px; min-height:44px; font-size:15px; pointer-events:auto }
+#message { text-align:center }
+@media (hover:hover) {
+  #save:hover { transform:translateY(-2px) }
+  #save:active { transform:scale(.96) }
+  fieldset label:hover .swatch { transform:scale(1.1) }
+  #reset:hover svg { transform:rotate(-45deg) }
+  #reset svg { transition:transform 180ms }
+}
+@media (min-aspect-ratio: 19/10) and (min-width:1000px) { .art { right:8% } .controls { margin-left:4% } }
+@media (max-width:760px), (max-aspect-ratio: 9/10) {
+  main { min-height:100svh; padding:0 6vw }
+  .logo { font-size:28px }
+  .logo svg { width:32px; height:32px }
+  .action small { display:none }
+  header { padding:20px 0 0 }
+  #save { font-size:14px; min-height:44px; gap:7px; padding:0 16px }
+  .desk { flex-direction:column-reverse; justify-content:center; width:100% }
+  .art { position:relative; transform:none; top:auto; right:auto; width:min(99vw,62svh); margin:-8% -6% 1% }
+  .controls { width:100%; padding:0; display:grid; grid-template-columns:1fr auto; align-items:center }
+  .caption { font-size:10px; grid-column:1/-1; letter-spacing:.12em; gap:8px }
+  .caption::before { width:23px }
+  h1 { font-size:clamp(50px,11.5vw,110px); margin:.08em 0 .15em -.035em }
+  .tuning { grid-column:1/-1; width:100%; margin:18px 0 0 }
+  fieldset { gap:0 }
+  fieldset label { width:44px; height:44px }
+  .swatch { width:29px; height:29px }
+  footer { padding:0 0 max(12px,env(safe-area-inset-bottom)); flex-wrap:wrap }
+  #message:not(:empty) { order:3; width:100% }
+  .tip { font-size:13px; gap:7px }
+}
+@media (max-width:395px) {
+  .controls { display:flex; flex-wrap:wrap; justify-content:space-between }
+  .caption { width:100% }
+  .tuning { margin-top:10px }
+  h1 { font-size:min(12vw, (88vw - 179px) / 3.05) }
+  fieldset { margin-left:-6px }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none!important } }
+</style>
+<main>
+  <header>
+    <div class="logo">
+      <svg viewBox="-22 -22 44 44" aria-hidden="true" stroke="currentColor" stroke-width="1.25" fill="none">
+        <ellipse id="loop" rx="9" ry="20" />
+        <use href="#loop" transform="rotate(30)"/><use href="#loop" transform="rotate(60)"/>
+        <use href="#loop" transform="rotate(90)"/><use href="#loop" transform="rotate(120)"/>
+        <use href="#loop" transform="rotate(150)"/>
+      </svg>Plume
+    </div>
+    <div class="action">
+      <small>2,400 × 2,400 px&nbsp; · &nbsp;PNG</small>
+      <button id="save" type="button">
+        <svg viewBox="0 0 24 24" stroke="currentColor" width="18" height="18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+        <span>Save print</span>
+      </button>
+    </div>
+  </header>
+  <div class="desk">
+    <section class="controls" aria-label="Print controls">
+      <div class="caption">Silk studies <span id="number">01 / 04</span></div>
+      <h1>Ember</h1>
+      <fieldset><legend>Thread palette</legend></fieldset>
+      <div class="tuning">
+        <div class="scale"><label for="twist">Twist</label><output for="twist">146°</output></div>
+        <input id="twist" type="range" min="15" max="225" value="146">
+      </div>
+    </section>
+    <div class="art" role="img" aria-label="A glowing spiral of silk threads" aria-describedby="description">
+      <canvas id="print" width="1200" height="1200"></canvas>
+    </div>
+    <div class="sr" id="description"></div>
+  </div>
+  <footer>
+    <button id="reset" type="button">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7m-1-13v6h6"/></svg>Reset
+    </button>
+    <span role="status" id="message"></span>
+    <span class="tip"><svg width="28" height="16" viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 3-5 5 5 5M1 8h26m-5 5 5-5-5-5"/></svg>Drag the silk to twist</span>
+  </footer>
+</main>
+<script>
+'use strict';
+const sheet = document.querySelector('#print');
+const tau = Math.PI * 2;
+const palettes = [
+  ['#0d0814', '#30087a', '#6015ec', '#ec1249', '#ff4e1c', '#ffcf6a'],
+  ['#091a23', '#0d3075', '#287dff', '#16d3e7', '#90efc3', '#fff9c2'],
+  ['#1c0f14', '#831627', '#ed431b', '#faac42', '#ffdbac', '#fff4ec'],
+  ['#0c0920', '#290d69', '#5245de', '#8d40e7', '#f086ff', '#ffe1f7']
+];
+const {sin,cos,pow,floor} = Math;
+function paint(canvas, colors, degrees, density = 1) {
+  const ctx = canvas.getContext('2d');
+  const size = canvas.width;
+  ctx.setTransform(size,0,0,size,size/2,size/2);
+  ctx.fillStyle = colors[0];
+  ctx.fillRect(-.5,-.5,1,1);
+  // Accumulate light where a family of radial threads folds over itself.
+  const n = floor(2600*density);
+  const steps = floor(160*density);
+  const twist = degrees * Math.PI / 180;
+  ctx.lineWidth = .00076/density;
+  ctx.globalCompositeOperation='lighter';
+  let seed = 312;
+  function random() {
+    seed = (1664525*seed + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  for (let i=0; i<n; i++) {
+    const u = (i + random()*.62)/n * tau;
+    const sector = sin(u*5+.6*sin(3*u)+.3);
+    const extent = .348 + .064*sector + .043*cos(3*u) + .025*sin(7*u+.5) + .013*cos(11*u) + .002*sin(41*u) + .004*pow(random(),5);
+    const tilt = cos(3*u+1)*.24;
+    const light = .45 + .32*sector + .2*sin(9*u) + .08*cos(4*u);
+    const gradient = ctx.createLinearGradient(.01*cos(u+twist), .01*sin(u+twist), extent*cos(u), extent*sin(u));
+    gradient.addColorStop(0,colors[1]);
+    gradient.addColorStop(.3,colors[2]);
+    gradient.addColorStop(.63,colors[3]);
+    gradient.addColorStop(.89,colors[4]);
+    gradient.addColorStop(1,colors[5]);
+    ctx.strokeStyle=gradient;
+    ctx.globalAlpha = Math.min(1,(.15 + .23 * light) * (.28 + 1.35*random()));
+    ctx.beginPath();
+    for (let j=0; j<=steps; j++) {
+      const t=j/steps, v=1-t;
+      const a=u + twist*v*v + .28*sin(5*u+t*4)*v + tilt*sin(t*3.14);
+      const r=.032*v + extent*t + .055*sin(5*u+2*t)*sin(t*3.14);
+      let x=r*cos(a);
+      let y=r*sin(a)*.91 + .088*cos(4*u+4*t)*sin(t*3.14);
+      ctx.lineTo(x-.039,y+.028);
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  ctx.globalCompositeOperation='source-over';
+}
+const $ = selector => document.querySelector(selector);
+const art = $('.art'), dial = $('#twist'), save = $('#save');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const names = ['Ember','Tide','Nectar','Iris'];
+const threads = ['violet, scarlet and gold','blue, turquoise and mint','red, amber and ivory','indigo, violet and pink'];
+let current = 0, raf, finish;
+// Use fewer threads during direct manipulation. Settle on the full print after release.
+const draft = document.createElement('canvas');
+draft.width = draft.height = 620;
+art.append(draft);
+draft.style.display='none';
+
+function select(index) {
+  const changed = current !== index;
+  current = index;
+  const c = palettes[index];
+  document.documentElement.style.setProperty('--paper', c[0]);
+  $('h1').textContent = names[index];
+  $('#number').textContent = '0' + (index+1) + ' / 04';
+  $('fieldset').elements[index].checked = true;
+  render(false);
+  if (changed && !reduced.matches) {
+    $('h1').animate([{opacity:.3,transform:'translateY(7px)'},{opacity:1,transform:'none'}],
+      {duration:320,easing:'ease-out'});
+    sheet.animate([{opacity:.25,transform:'rotate(-7deg) scale(.96)'},{opacity:1,transform:'none'}],
+      {duration:460,easing:'cubic-bezier(.2,.7,.2,1)'});
+  }
+}
+palettes.forEach((colors,i) => {
+  const label = document.createElement('label');
+  label.title = names[i];
+  label.innerHTML = '<input type="radio" name="palette"><span class="swatch"></span>';
+  label.style.cssText = '--a:'+colors[2]+';--b:'+colors[3]+';--c:'+colors[5];
+  label.firstChild.setAttribute('aria-label',names[i]+' · '+threads[i]);
+  label.firstChild.addEventListener('change', () => select(i));
+  $('fieldset').append(label);
+});
+
+function render(quick) {
+  clearTimeout(finish);
+  cancelAnimationFrame(raf);
+  sheet.getAnimations().forEach(animation => animation.cancel());
+  const degrees = Number(dial.value);
+  dial.style.setProperty('--value', (degrees-15)/2.1+'%');
+  dial.setAttribute('aria-valuetext', degrees+' degrees');
+  $('output').textContent = degrees+'°';
+  $('#description').textContent = names[current]+', '+threads[current]+' at '+degrees+' degrees of twist.';
+  $('#message').textContent='';
+  if (quick) {
+    raf = requestAnimationFrame(() => {
+      paint(draft,palettes[current],degrees,.22);
+      draft.style.display = 'block';
+    });
+    finish = setTimeout(() => render(false), 140);
+  } else {
+    paint(sheet,palettes[current],degrees);
+    draft.style.display = 'none';
+  }
+}
+dial.addEventListener('input', () => render(true));
+$('#reset').addEventListener('click', () => {
+  dial.value = dial.defaultValue;
+  select(0);
+  $('#message').textContent = 'Restored the original print.';
+});
+let grab;
+art.addEventListener('pointerdown', event => {
+  if (event.button || !event.isPrimary) return;
+  art.setPointerCapture(event.pointerId);
+  grab = {x:event.clientX, at:Number(dial.value), id:event.pointerId};
+});
+art.addEventListener('pointermove', event => {
+  if (grab?.id !== event.pointerId) return;
+  const next = grab.at + (event.clientX-grab.x)*260/art.clientWidth;
+  const before = dial.value;
+  dial.value = Math.round(next);
+  if (before !== dial.value) render(true);
+});
+art.addEventListener('lostpointercapture', e => { if(grab?.id===e.pointerId) grab=null });
+
+save.addEventListener('click', async () => {
+  const index = current, angle = Number(dial.value);
+  save.disabled = true;
+  $('#save span').textContent='Preparing…';
+  try {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const file = document.createElement('canvas');
+    file.width = file.height = 2400;
+    paint(file,palettes[index],angle);
+    const blob = await new Promise(resolve => file.toBlob(resolve,'image/png'));
+    if (!blob) throw new Error('PNG unavailable');
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.href = url;
+    link.download = 'Plume-'+names[index]+'-'+angle+'.png';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url),60000);
+    $('#message').textContent = names[index]+' · '+angle+'° PNG prepared.';
+  } catch {
+    $('#message').textContent='Could not create the PNG. Try saving again.';
+  } finally {
+    save.disabled = false;
+    $('#save span').textContent='Save print';
+  }
+});
+select(0);
+if (!reduced.matches) sheet.animate([
+  {opacity:.36,transform:'rotate(-14deg) scale(.94)'},
+  {opacity:1,transform:'none'}
+], {duration:590,easing:'cubic-bezier(.17,.79,.21,1)'});
+</script>
+</html>
